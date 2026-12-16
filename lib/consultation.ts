@@ -11,6 +11,20 @@ export const consultRequestSchema = z.object({
 });
 
 export type ChatMessage = z.infer<typeof messageSchema>;
+export const consultationResponseSchema = z.object({
+  mode: z.enum(["questions", "report"]),
+  reply: z.string().min(1).max(12000),
+  missingData: z.array(z.string().max(500)).max(40),
+  report: z.object({
+    title: z.string().max(300),
+    executiveSummary: z.string().max(8000),
+    facts: z.array(z.object({ label: z.string().max(200), value: z.string().max(500), source: z.string().max(1000) })).max(80),
+    findings: z.array(z.object({ title: z.string().max(300), evidence: z.string().max(3000), confidence: z.enum(["high", "medium", "low"]), impact: z.string().max(1000) })).max(40),
+    recommendations: z.array(z.object({ title: z.string().max(300), rationale: z.string().max(3000), steps: z.array(z.string().max(1000)).max(20), priority: z.enum(["high", "medium", "low"]) })).max(40),
+    limitations: z.array(z.string().max(1000)).max(40),
+  }).optional(),
+});
+
 export type ConsultationResponse = {
   mode: "questions" | "report";
   reply: string;
