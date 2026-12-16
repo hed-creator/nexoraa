@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { consultRequestSchema, consultationResponseSchema, SYSTEM_PROMPT } from "@/lib/consultation";
 
@@ -35,19 +35,24 @@ export async function POST(request: Request) {
   }
 
   try {
-    const client = new GoogleGenerativeAI(apiKey);
-    const model = client.getGenerativeModel({
-      model: "gemini-3.8-flash",
-      systemInstruction: SYSTEM_PROMPT,
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-    });
+    const client = new GoogleGenAI({ apiKey });
+
 
     const transcript = parsed.data.messages.map((message) =>
       `${message.role === "assistant" ? "NEXORA" : "CLIENT"}: ${message.content}`
     ).join("\n\n");
 
-    const result = await model.generateContent(transcript);
-    const raw = result.response.text();
+    const result = await client.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: transcript,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: "application/json",
+        temperature: 0.2,
+      },
+    });
+    const raw = result.text;
+    if (!raw) throw new Error("Gemini returned an empty response");
     const validated = consultationResponseSchema.safeParse(JSON.parse(raw));
     if (!validated.success) throw new Error("Invalid model response");
     const data = validated.data;
@@ -70,8 +75,11 @@ export async function POST(request: Request) {
     if (status === 429) {
       return NextResponse.json({ error: "Превышен лимит запросов Gemini или квота API. Попробуйте позже или проверьте лимиты проекта Google AI Studio." }, { status: 502 });
     }
-    if (status >= 500) {
-      return NextResponse.json({ error: "Сервис Gemini временно недоступен. Попробуйте немного позже." }, { status: 502 });
+    if (status === 529) {
+      return NextResponse.json({ error: "Gemini перегружен и временно не принимает запросы. Подождите минуту и попробуйте снова." }, { status: 503 });
+    }
+    if (status === 500 || status === 502 || status === 503 || status === 504) {
+      return NextResponse.json({ error: "Gemini временно недоступен или перегружен. Попробуйте через минуту. Если ошибка повторяется, проверьте серверные логи Vercel." }, { status: 503 });
     }
 
     return NextResponse.json({ error: "Gemini не смог обработать запрос. Подробности сохранены в серверных логах Vercel." }, { status: 502 });
