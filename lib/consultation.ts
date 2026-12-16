@@ -21,7 +21,7 @@ export const consultationResponseSchema = z.object({
     facts: z.array(z.object({ label: z.string().max(200), value: z.string().max(500), source: z.string().max(1000) })).max(80),
     findings: z.array(z.object({ title: z.string().max(300), evidence: z.string().max(3000), confidence: z.enum(["high", "medium", "low"]), impact: z.string().max(1000) })).max(40),
     recommendations: z.array(z.object({ title: z.string().max(300), rationale: z.string().max(3000), steps: z.array(z.string().max(1000)).max(20), priority: z.enum(["high", "medium", "low"]) })).max(40),
-    limitations: z.array(z.string().max(1000)).max(40),
+    limitations: z.array(z.string().max(1000)).max(40),\n    charts: z.array(z.object({ title: z.string().max(200), description: z.string().max(500), unit: z.string().max(40), points: z.array(z.object({ label: z.string().max(100), value: z.number().finite(), source: z.string().max(500) })).min(2).max(60) })).max(12).optional(),
   }).optional(),
 });
 
@@ -57,7 +57,7 @@ Respond ONLY as valid JSON matching this shape:
    "facts":[{"label":"string","value":"string","source":"client input | calculation: formula"}],
    "findings":[{"title":"string","evidence":"string","confidence":"high|medium|low","impact":"string"}],
    "recommendations":[{"title":"string","rationale":"string","steps":["string"],"priority":"high|medium|low"}],
-   "limitations":["string"]
+   "limitations":["string"],\n   "charts":[{"title":"string","description":"string","unit":"string","points":[{"label":"period","value":0,"source":"client input or calculation formula"}]}]
  }
 }
-For questions mode, report may be omitted. Do not include KPI values unless they are evidenced. No demo or placeholder business metrics.`;
+For questions mode, report may be omitted. Do not include KPI values unless they are evidenced. Include a chart only when at least two real time points or comparable categories are present in the conversation; every point must have an explicit source. Never create example or placeholder chart points. Omit charts when the data does not support them. No demo or placeholder business metrics.`;
