@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
-import { consultRequestSchema, SYSTEM_PROMPT, type ConsultationResponse } from "@/lib/consultation";
+import { consultRequestSchema, consultationResponseSchema, SYSTEM_PROMPT } from "@/lib/consultation";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
