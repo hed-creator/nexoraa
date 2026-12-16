@@ -48,11 +48,9 @@ export async function POST(request: Request) {
 
     const result = await model.generateContent(transcript);
     const raw = result.response.text();
-    const data = JSON.parse(raw) as ConsultationResponse;
-
-    if (!data || !["questions", "report"].includes(data.mode) || typeof data.reply !== "string" || !Array.isArray(data.missingData)) {
-      throw new Error("Invalid model response");
-    }
+    const validated = consultationResponseSchema.safeParse(JSON.parse(raw));
+    if (!validated.success) throw new Error("Invalid model response");
+    const data = validated.data;
     if (data.mode === "report" && !data.report) throw new Error("Report payload missing");
 
     return NextResponse.json(data);
