@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDown, ArrowUpRight, BarChart3, Bot, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Clock3, FileText, Gauge, History, Layers3, Menu, MessageSquareText, Plus, Send, ShieldCheck, Sparkles, Target, Trash2, TrendingUp, X } from "lucide-react";
+import { Activity, ArrowUpRight, BarChart3, Bot, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Clock3, FileText, Gauge, Layers3, Menu, MessageSquareText, Plus, Send, ShieldCheck, Sparkles, Target, Trash2, TrendingUp } from "lucide-react";
 import type { ChatMessage, ConsultationResponse } from "@/lib/consultation";
 import { readHistory, writeHistory, type HistoryEntry } from "@/lib/storage";
 
