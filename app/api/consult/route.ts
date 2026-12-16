@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   try {
     const client = new GoogleGenerativeAI(apiKey);
     const model = client.getGenerativeModel({
-      model: process.env.GEMINI_MODEL || "gemini-2.0-flash",
+      model: "gemini-3.8-flash",
       systemInstruction: SYSTEM_PROMPT,
       generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
     });
@@ -56,6 +56,24 @@ export async function POST(request: Request) {
     return NextResponse.json(data);
   } catch (error) {
     console.error("NEXORA consultation failed", error);
-    return NextResponse.json({ error: "Не удалось получить ответ. Попробуйте ещё раз." }, { status: 502 });
+
+    const status = typeof error === "object" && error !== null && "status" in error
+      ? Number((error as { status?: unknown }).status)
+      : 0;
+
+    if (status === 401 || status === 403) {
+      return NextResponse.json({ error: "Gemini отклонил API-ключ. Проверьте GEMINI_API_KEY в настройках Vercel." }, { status: 502 });
+    }
+    if (status === 404) {
+      return NextResponse.json({ error: "Gemini не нашёл указанную модель. Проверьте доступность модели для вашего API-ключа." }, { status: 502 });
+    }
+    if (status === 429) {
+      return NextResponse.json({ error: "Превышен лимит запросов Gemini или квота API. Попробуйте позже или проверьте лимиты проекта Google AI Studio." }, { status: 502 });
+    }
+    if (status >= 500) {
+      return NextResponse.json({ error: "Сервис Gemini временно недоступен. Попробуйте немного позже." }, { status: 502 });
+    }
+
+    return NextResponse.json({ error: "Gemini не смог обработать запрос. Подробности сохранены в серверных логах Vercel." }, { status: 502 });
   }
 }
